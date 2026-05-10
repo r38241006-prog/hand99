@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>スポーツ統計管理</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --blue:#185FA5;--bluel:#E6F1FB;--blued:#0C447C;
+  --green:#3B6D11;--greenl:#EAF3DE;
+  --purple:#6B46C1;--purplel:#FAF5FF;
+  --bg:#ffffff;--bg2:#f5f5f3;--bg3:#e8e8e5;
+  --text:#1a1a1a;--text2:#666;--text3:#aaa;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.25);
+  --radius:8px;--radius-lg:12px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#3a3a3c;
+  --text:#f2f2f7;--text2:#aeaeb2;--text3:#636366;
+  --border:rgba(255,255,255,0.12);--border2:rgba(255,255,255,0.25);
+}}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.app{max-width:680px;margin:0 auto}
+/* ナビ */
+.top-nav{display:flex;background:var(--bg);border-bottom:0.5px solid var(--border);position:sticky;top:0;z-index:100}
+.nav-btn{flex:1;padding:10px 2px;border:none;background:transparent;color:var(--text2);font-size:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;border-bottom:2px solid transparent}
+.nav-btn i{font-size:18px}
+.nav-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.nav-btn.teacher{color:var(--purple)}
+.nav-btn.teacher.active{color:var(--purple);border-bottom-color:var(--purple)}
+.section{display:none}.section.on{display:block}
+/* 試合バー */
+.match-bar{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--bg2);border-bottom:0.5px solid var(--border)}
+.match-pill{padding:8px 16px;border:0.5px solid var(--border2);border-radius:20px;background:var(--bg);color:var(--text2);font-size:13px;cursor:pointer;white-space:nowrap;font-weight:500;flex-shrink:0;transition:all .15s}
+.match-pill.active{background:var(--blue);color:var(--bluel);border-color:var(--blue)}
+/* チーム選択 */
+.team-select-area{background:var(--bg);border-bottom:0.5px solid var(--border);padding:10px 12px}
+.team-select-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.team-select-row:last-child{margin-bottom:0}
+.team-role-lbl{font-size:12px;font-weight:600;color:var(--text2);width:56px;flex-shrink:0}
+.color-btns{display:flex;gap:5px}
+.color-btn{width:44px;height:44px;border-radius:10px;border:2px solid transparent;cursor:pointer;font-size:12px;font-weight:700;transition:all .12s;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.color-btn:active{transform:scale(.9)}
+/* VSバナー */
+.vs-banner{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 12px;background:var(--bg2);border-bottom:0.5px solid var(--border)}
+.vs-team-chip{padding:5px 14px;border-radius:20px;font-size:13px;font-weight:700;border:2px solid transparent}
+.vs-label{font-size:14px;font-weight:800;color:var(--text3)}
+/* 選手バー */
+.players-bar{padding:8px 14px;font-size:12px;color:var(--text2);background:var(--bg);border-bottom:0.5px solid var(--border);min-height:34px;display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+/* カウンター */
+.counter-section{padding:10px 12px}
+.counter-block{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);margin-bottom:10px;overflow:hidden}
+.counter-top{display:flex;align-items:center;padding:12px 16px 8px;gap:10px}
+.counter-icon{font-size:20px;color:var(--text2)}
+.counter-name{font-size:14px;color:var(--text2);flex:1}
+.counter-num{font-size:40px;font-weight:500;color:var(--text);min-width:52px;text-align:right;line-height:1}
+.counter-btns{display:grid;grid-template-columns:68px 1fr;border-top:0.5px solid var(--border)}
+.btn-minus{background:var(--bg2);color:var(--text2);border:none;font-size:24px;padding:18px 0;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .1s}
+.btn-minus:active{background:var(--bg3)}
+.btn-plus{border:none;font-size:17px;font-weight:600;padding:18px 0;cursor:pointer;user-select:none;-webkit-user-select:none;transition:opacity .1s}
+.btn-plus:active{opacity:.75}
+.rates-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.rate-card{background:var(--bg2);border-radius:var(--radius);padding:12px 14px}
+.rate-lbl{font-size:11px;color:var(--text2);margin-bottom:3px}
+.rate-val{font-size:22px;font-weight:500;color:var(--text)}
+/* 設定 */
+.setup-scroll{padding:12px}
+.setup-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;margin-bottom:10px}
+.big-input{font-size:15px;padding:8px 10px;border:0.5px solid var(--border);border-radius:var(--radius);background:var(--bg2);color:var(--text);width:100%}
+.big-input:focus{outline:none;border-color:var(--blue)}
+.players-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.player-item{display:flex;align-items:center;gap:5px}
+.p-num{font-size:11px;color:var(--text3);width:16px;text-align:right;flex-shrink:0}
+.reset-btn{margin-top:10px;padding:10px 14px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg2);color:var(--text2);font-size:13px;cursor:pointer;display:flex;align-items:center;gap:5px}
+.reset-btn:active{background:var(--bg3)}
+/* 集計 */
+.report-scroll{padding:12px}
+.match-selector{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ms-btn{padding:7px 14px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text2);font-size:13px;cursor:pointer}
+.ms-btn.active{background:var(--blue);color:var(--bluel);border-color:var(--blue)}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:8px;margin-bottom:12px}
+.sum-card{background:var(--bg2);border-radius:var(--radius);padding:10px 12px}
+.sum-lbl{font-size:11px;color:var(--text2);margin-bottom:3px}
+.sum-val{font-size:19px;font-weight:500;color:var(--text)}
+.rtable{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;margin-bottom:8px}
+.rtable th{background:var(--bg2);color:var(--text2);font-weight:500;padding:7px 3px;border:0.5px solid var(--border);text-align:center;font-size:11px}
+.rtable td{padding:7px 3px;border:0.5px solid var(--border);text-align:center;color:var(--text);font-size:12px}
+.rtable tr:nth-child(even) td{background:var(--bg2)}
+.good{color:#0F6E56;font-weight:500}.mid{color:#854F0B;font-weight:500}.low{color:#A32D2D;font-weight:500}
+.rk1{background:#FAC775;color:#412402;border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:500}
+.rk2{background:#D3D1C7;color:#2C2C2A;border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:500}
+.rk3{background:#F5C4B3;color:#4A1B0C;border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:500}
+.rkn{background:var(--bg2);color:var(--text2);border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:500}
+/* アクションバー */
+.action-bar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;border-top:0.5px solid var(--border);background:var(--bg);position:sticky;bottom:0;z-index:50}
+.act-btn{padding:13px 10px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:13px;cursor:pointer;display:flex;align-items:center;gap:5px;flex:1;justify-content:center;min-height:48px;font-weight:500}
+.act-btn.blue{background:var(--blue);color:var(--bluel);border-color:var(--blue)}
+.act-btn.green{background:var(--green);color:var(--greenl);border-color:var(--green)}
+.act-btn.red-mail{background:#C53030;color:#fff;border-color:#9B2C2C}
+.act-btn.purple{background:var(--purple);color:#fff;border-color:#553C9A}
+.act-btn:active{opacity:.8}
+/* メール */
+.mail-scroll{padding:12px}
+.mail-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;margin-bottom:10px}
+.mail-lbl{font-size:12px;color:var(--text2);display:block;margin-bottom:5px}
+.mail-input{width:100%;font-size:15px;padding:9px 12px;border:0.5px solid var(--border);border-radius:var(--radius);background:var(--bg2);color:var(--text);margin-bottom:12px}
+.mail-input:focus{outline:none;border-color:var(--blue)}
+.mail-body{width:100%;font-size:12px;padding:10px 12px;border:0.5px solid var(--border);border-radius:var(--radius);background:var(--bg2);color:var(--text);font-family:monospace;line-height:1.6;resize:vertical;min-height:180px}
+.mail-body:focus{outline:none;border-color:var(--blue)}
+/* 先生用集計画面 */
+.teacher-scroll{padding:12px}
+.teacher-header{background:linear-gradient(135deg,#6B46C1,#805AD5);color:#fff;border-radius:var(--radius-lg);padding:16px;margin-bottom:12px;text-align:center}
+.teacher-header h2{font-size:17px;font-weight:700;margin-bottom:4px}
+.teacher-header p{font-size:12px;opacity:.85}
+.team-submission{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);margin-bottom:10px;overflow:hidden}
+.team-submission-header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:0.5px solid var(--border)}
+.team-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0}
+.team-sub-name{font-size:14px;font-weight:600;flex:1}
+.team-sub-time{font-size:11px;color:var(--text3)}
+.team-sub-stats{display:grid;grid-template-columns:repeat(5,1fr);padding:10px 14px;gap:4px}
+.sub-stat{text-align:center}
+.sub-stat-val{font-size:15px;font-weight:600;color:var(--text)}
+.sub-stat-lbl{font-size:10px;color:var(--text2);margin-top:2px}
+.empty-teacher{text-align:center;padding:40px 20px;color:var(--text3)}
+.empty-teacher i{font-size:48px;display:block;margin-bottom:12px}
+.badge-new{background:#E53E3E;color:#fff;font-size:10px;padding:2px 6px;border-radius:10px;font-weight:700}
+/* 送信成功バナー */
+.send-toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#2F855A;color:#fff;padding:12px 20px;border-radius:var(--radius-lg);font-size:14px;font-weight:600;z-index:999;display:none;box-shadow:0 4px 20px rgba(0,0,0,.25);white-space:nowrap}
+/* 印刷 */
+@media print{
+  .top-nav,.match-bar,.team-select-area,.vs-banner,.players-bar,.action-bar,.match-selector{display:none!important}
+  .section{display:block!important}
+  #page-count,#page-setup,#page-mail,#page-teacher{display:none!important}
+  .report-scroll{padding:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top-nav">
+    <button class="nav-btn active" id="nb-count" onclick="showPage('count')"><i class="ti ti-hand-click"></i>カウント</button>
+    <button class="nav-btn" id="nb-setup" onclick="showPage('setup')"><i class="ti ti-users"></i>設定</button>
+    <button class="nav-btn" id="nb-report" onclick="showPage('report')"><i class="ti ti-chart-bar"></i>集計</button>
+    <button class="nav-btn" id="nb-mail" onclick="showPage('mail')"><i class="ti ti-mail"></i>送付</button>
+    <button class="nav-btn teacher" id="nb-teacher" onclick="showPage('teacher')"><i class="ti ti-school"></i>先生用</button>
+  </div>
+
+  <!-- カウント -->
+  <div id="page-count" class="section on">
+    <div class="match-bar" id="match-tabs"></div>
+    <div class="team-select-area">
+      <div class="team-select-row">
+        <span class="team-role-lbl">自チーム</span>
+        <div class="color-btns" id="my-color-btns"></div>
+      </div>
+      <div class="team-select-row">
+        <span class="team-role-lbl">相手チーム</span>
+        <div class="color-btns" id="opp-color-btns"></div>
+      </div>
+    </div>
+    <div class="vs-banner" id="vs-banner"></div>
+    <div class="players-bar" id="players-bar"></div>
+    <div class="counter-section" id="counter-area"></div>
+  </div>
+
+  <!-- 設定 -->
+  <div id="page-setup" class="section">
+    <div class="setup-scroll" id="setup-area"></div>
+  </div>
+
+  <!-- 集計 -->
+  <div id="page-report" class="section">
+    <div class="report-scroll">
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px">表示する試合を選択（複数選択で合計集計）</div>
+      <div class="match-selector" id="report-match-sel"></div>
+      <div class="summary-grid" id="sum-grid"></div>
+      <div style="overflow-x:auto"><table class="rtable" id="rtable"></table></div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:80px">攻撃成功率＝シュート÷攻撃×100　／　得点率＝得点÷シュート×100</div>
+    </div>
+    <div class="action-bar">
+      <button class="act-btn" onclick="window.print()"><i class="ti ti-printer" style="font-size:17px"></i>印刷</button>
+      <button class="act-btn purple" onclick="sendToTeacher()"><i class="ti ti-send" style="font-size:17px"></i>先生に送信</button>
+    </div>
+  </div>
+
+  <!-- メール送付 -->
+  <div id="page-mail" class="section">
+    <div class="mail-scroll">
+      <div class="mail-card">
+        <label class="mail-lbl">送付先メールアドレス</label>
+        <div style="font-size:14px;font-weight:600;padding:9px 12px;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);margin-bottom:12px;color:var(--text)">📧 r38241006@gmail.com</div>
+        <label class="mail-lbl">件名</label>
+        <input type="text" class="mail-input" id="mail-subject" value="スポーツ統計レポート">
+        <label class="mail-lbl">本文（自動生成・編集可）</label>
+        <textarea class="mail-body" id="mail-body" rows="12"></textarea>
+      </div>
+      <div style="height:80px"></div>
+    </div>
+    <div class="action-bar">
+      <button class="act-btn" onclick="refreshBody()"><i class="ti ti-refresh" style="font-size:17px"></i>再生成</button>
+      <button class="act-btn red-mail" onclick="openMail()"><i class="ti ti-send" style="font-size:17px"></i>先生にメール送付</button>
+      <button class="act-btn green" onclick="copyBody()"><i class="ti ti-copy" style="font-size:17px"></i>コピー</button>
+    </div>
+  </div>
+
+  <!-- 先生用集計画面 -->
+  <div id="page-teacher" class="section">
+    <div class="teacher-scroll">
+      <div class="teacher-header">
+        <h2><i class="ti ti-school" style="font-size:20px;vertical-align:-2px;margin-right:6px"></i>先生用　全チーム集計</h2>
+        <p>各チームから送信されたデータを自動集計します</p>
+      </div>
+      <!-- 全体サマリー -->
+      <div class="summary-grid" id="teacher-sum-grid"></div>
+      <!-- 全体ランキング表 -->
+      <div style="overflow-x:auto;margin-bottom:12px"><table class="rtable" id="teacher-rtable"></table></div>
+      <!-- 各チームの送信データ -->
+      <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px">受信済みチームデータ</div>
+      <div id="teacher-submissions"></div>
+      <div style="height:80px"></div>
+    </div>
+    <div class="action-bar">
+      <button class="act-btn" onclick="clearTeacherData()"><i class="ti ti-trash" style="font-size:17px"></i>データをリセット</button>
+      <button class="act-btn" onclick="window.print()"><i class="ti ti-printer" style="font-size:17px"></i>印刷</button>
+    </div>
+  </div>
+</div>
+
+<!-- 送信完了トースト -->
+<div class="send-toast" id="send-toast">✅ 先生用集計画面に送信しました！</div>
+
+<script>
+const NM=5,NT=6,NP=7;
+const COLORS=[
+  {id:'red',   label:'赤', bg:'#E53E3E',fg:'#fff',bgO:'#FFF5F5',fgO:'#9B2C2C',bdr:'#E53E3E'},
+  {id:'blue',  label:'青', bg:'#3182CE',fg:'#fff',bgO:'#EBF8FF',fgO:'#2B6CB0',bdr:'#3182CE'},
+  {id:'pink',  label:'桃', bg:'#ED64A6',fg:'#fff',bgO:'#FFF0F7',fgO:'#97266D',bdr:'#ED64A6'},
+  {id:'yellow',label:'黄', bg:'#D69E2E',fg:'#fff',bgO:'#FFFFF0',fgO:'#744210',bdr:'#D69E2E'},
+  {id:'orange',label:'橙', bg:'#DD6B20',fg:'#fff',bgO:'#FFFAF0',fgO:'#7B341E',bdr:'#DD6B20'},
+  {id:'cyan',  label:'水', bg:'#00B5D8',fg:'#fff',bgO:'#E5FEFF',fgO:'#086F83',bdr:'#00B5D8'},
+];
+function cById(id){return COLORS.find(c=>c.id===id)||COLORS[0];}
+function cIdx(id){return COLORS.findIndex(c=>c.id===id);}
+
+let myColor='red', oppColor='blue', curM=0, selMatches=[0];
+
+function defTeams(){return COLORS.map(c=>({colorId:c.id,name:c.label+'チーム',players:Array(NP).fill('')}));}
+function defStats(){return Array.from({length:NM},()=>Array.from({length:NT},()=>({attacks:0,shots:0,goals:0})));}
+
+let teamInfo=defTeams(), stats=defStats();
+try{const d=localStorage.getItem('spt6');if(d){const p=JSON.parse(d);teamInfo=p.teamInfo||defTeams();stats=p.stats||defStats();myColor=p.myColor||'red';oppColor=p.oppColor||'blue';}}catch(e){}
+function save(){try{localStorage.setItem('spt6',JSON.stringify({teamInfo,stats,myColor,oppColor}));}catch(e){}}
+
+// ========== 先生用データ管理 ==========
+// 先生用ストレージに各チームの送信データを蓄積する
+function getTeacherData(){
+  try{const d=localStorage.getItem('teacher_data');return d?JSON.parse(d):[];}catch(e){return [];}
+}
+function saveTeacherData(arr){
+  try{localStorage.setItem('teacher_data',JSON.stringify(arr));}catch(e){}
+}
+
+// チームから先生用画面へデータを送信（同一端末・同一ブラウザのlocalStorageを共有）
+function sendToTeacher(){
+  const now=new Date();
+  const mi=cIdx(myColor);
+  const myTeam=teamInfo[mi];
+  const myC=cById(myColor);
+
+  // 全試合データを集計
+  let tA=0,tS=0,tG=0;
+  const matchDetail=[];
+  for(let m=0;m<NM;m++){
+    const st=stats[m][mi];
+    tA+=st.attacks; tS+=st.shots; tG+=st.goals;
+    if(st.attacks>0||st.shots>0||st.goals>0){
+      matchDetail.push({match:m+1,attacks:st.attacks,shots:st.shots,goals:st.goals});
+    }
+  }
+
+  if(tA===0&&tS===0&&tG===0){
+    alert('データが入力されていません。\nカウント画面でデータを入力してから送信してください。');
+    return;
+  }
+
+  const payload={
+    id: myColor + '_' + Date.now(),
+    colorId: myColor,
+    teamName: myTeam.name,
+    players: myTeam.players.filter(p=>p.trim()),
+    attacks: tA, shots: tS, goals: tG,
+    matchDetail,
+    sentAt: now.toLocaleString('ja-JP'),
+    timestamp: now.getTime(),
+  };
+
+  // 同じチームカラーの古いデータを上書き
+  let arr=getTeacherData();
+  arr=arr.filter(d=>d.colorId!==myColor);
+  arr.push(payload);
+  saveTeacherData(arr);
+
+  // トースト表示
+  const toast=document.getElementById('send-toast');
+  toast.style.display='block';
+  setTimeout(()=>toast.style.display='none',2500);
+}
+
+function clearTeacherData(){
+  if(!confirm('受信済みの全チームデータをリセットしますか？'))return;
+  saveTeacherData([]);
+  buildTeacherPage();
+}
+
+// ========== 先生用集計ページ構築 ==========
+function buildTeacherPage(){
+  const arr=getTeacherData().sort((a,b)=>b.goals-a.goals);
+  const rkC=['rk1','rk2','rk3','rkn','rkn','rkn'];
+
+  if(arr.length===0){
+    document.getElementById('teacher-sum-grid').innerHTML='';
+    document.getElementById('teacher-rtable').innerHTML='';
+    document.getElementById('teacher-submissions').innerHTML=`
+      <div class="empty-teacher">
+        <i class="ti ti-inbox"></i>
+        まだデータがありません<br>
+        <span style="font-size:12px;margin-top:8px;display:block">各チームが「集計」→「先生に送信」を押すと<br>ここに自動で表示されます</span>
+      </div>`;
+    return;
+  }
+
+  // 全体サマリー
+  const tA=arr.reduce((s,t)=>s+t.attacks,0);
+  const tS=arr.reduce((s,t)=>s+t.shots,0);
+  const tG=arr.reduce((s,t)=>s+t.goals,0);
+  document.getElementById('teacher-sum-grid').innerHTML=`
+    <div class="sum-card" style="grid-column:1/-1"><div class="sum-lbl" style="font-weight:600">📊 全チーム集計（${arr.length}チーム受信済み）</div></div>
+    <div class="sum-card"><div class="sum-lbl">総攻撃回数</div><div class="sum-val">${tA}</div></div>
+    <div class="sum-card"><div class="sum-lbl">総シュート</div><div class="sum-val">${tS}</div></div>
+    <div class="sum-card"><div class="sum-lbl">総得点</div><div class="sum-val">${tG}</div></div>
+    <div class="sum-card"><div class="sum-lbl">全体攻撃成功率</div><div class="sum-val">${tA>0?(tS/tA*100).toFixed(1)+'%':'—'}</div></div>
+    <div class="sum-card"><div class="sum-lbl">全体得点率</div><div class="sum-val">${tS>0?(tG/tS*100).toFixed(1)+'%':'—'}</div></div>`;
+
+  // ランキング表
+  function calcR(a,s,g){return{ar:a>0?(s/a*100):null,gr:s>0?(g/s*100):null};}
+  function rCls(v){return v===null?'':v>=60?'good':v>=35?'mid':'low';}
+  document.getElementById('teacher-rtable').innerHTML=`
+    <thead><tr>
+      <th style="width:28px">順位</th><th style="text-align:left">チーム名</th>
+      <th>攻撃</th><th>シュート</th><th>得点</th><th>攻撃成功率</th><th>得点率</th>
+    </tr></thead>
+    <tbody>${arr.map((t,ri)=>{
+      const c=cById(t.colorId);
+      const r=calcR(t.attacks,t.shots,t.goals);
+      return `<tr>
+        <td><span class="${rkC[ri]||'rkn'}">${ri+1}</span></td>
+        <td style="text-align:left"><span style="display:inline-flex;align-items:center;gap:5px">
+          <span style="width:10px;height:10px;border-radius:50%;background:${c.bg};flex-shrink:0;display:inline-block"></span>
+          <strong>${t.teamName}</strong></span></td>
+        <td>${t.attacks}</td><td>${t.shots}</td>
+        <td style="font-weight:600">${t.goals}</td>
+        <td class="${rCls(r.ar)}">${r.ar!==null?r.ar.toFixed(1)+'%':'—'}</td>
+        <td class="${rCls(r.gr)}">${r.gr!==null?r.gr.toFixed(1)+'%':'—'}</td>
+      </tr>`;
+    }).join('')}</tbody>`;
+
+  // 受信済みチームカード
+  document.getElementById('teacher-submissions').innerHTML=arr.map(t=>{
+    const c=cById(t.colorId);
+    const r=calcR(t.attacks,t.shots,t.goals);
+    return `
+    <div class="team-submission">
+      <div class="team-submission-header">
+        <span class="team-dot" style="background:${c.bg}"></span>
+        <span class="team-sub-name">${t.teamName}</span>
+        <span class="team-sub-time">${t.sentAt}</span>
+      </div>
+      ${t.players.length?`<div style="padding:6px 14px 0;font-size:12px;color:var(--text2)">${t.players.map(p=>`<span style="margin-right:8px">${p}</span>`).join('')}</div>`:''}
+      <div class="team-sub-stats">
+        <div class="sub-stat"><div class="sub-stat-val">${t.attacks}</div><div class="sub-stat-lbl">攻撃回数</div></div>
+        <div class="sub-stat"><div class="sub-stat-val">${t.shots}</div><div class="sub-stat-lbl">シュート</div></div>
+        <div class="sub-stat"><div class="sub-stat-val">${t.goals}</div><div class="sub-stat-lbl">得点</div></div>
+        <div class="sub-stat"><div class="sub-stat-val ${rCls(r.ar)}">${r.ar!==null?r.ar.toFixed(1)+'%':'—'}</div><div class="sub-stat-lbl">攻撃成功率</div></div>
+        <div class="sub-stat"><div class="sub-stat-val ${rCls(r.gr)}">${r.gr!==null?r.gr.toFixed(1)+'%':'—'}</div><div class="sub-stat-lbl">得点率</div></div>
+      </div>
+      ${t.matchDetail&&t.matchDetail.length>1?`
+      <div style="padding:8px 14px;font-size:11px;color:var(--text2);border-top:0.5px solid var(--border)">
+        ${t.matchDetail.map(m=>`${m.match}試合目: 攻${m.attacks} シュ${m.shots} 得${m.goals}`).join('　')}
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ========== ページ切替 ==========
+function showPage(p){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('on');
+  document.getElementById('nb-'+p).classList.add('active');
+  if(p==='count'){buildMatchTabs();buildColorBtns();buildVsBanner();buildPlayersBar();buildCounter();}
+  if(p==='setup')buildSetup();
+  if(p==='report'){buildReportSel();buildReport();}
+  if(p==='mail')refreshBody();
+  if(p==='teacher')buildTeacherPage();
+}
+
+// ========== カウント画面 ==========
+function buildMatchTabs(){
+  document.getElementById('match-tabs').innerHTML=Array.from({length:NM},(_,i)=>
+    `<button class="match-pill${i===curM?' active':''}" onclick="selMatch(${i})">${i+1}試合目</button>`).join('');
+}
+function selMatch(i){curM=i;buildMatchTabs();buildCounter();}
+
+function buildColorBtns(){
+  ['my','opp'].forEach(role=>{
+    const cur=role==='my'?myColor:oppColor;
+    document.getElementById(role+'-color-btns').innerHTML=COLORS.map(c=>{
+      const sel=c.id===cur;
+      const shadow=sel?`box-shadow:0 0 0 2px var(--bg),0 0 0 5px ${c.bg};`:'';
+      return `<button class="color-btn" style="background:${sel?c.bg:c.bgO};color:${sel?c.fg:c.fgO};border-color:${c.bg};${shadow}" onclick="selectColor('${role}','${c.id}')">${c.label}</button>`;
+    }).join('');
+  });
+}
+function selectColor(role,id){
+  if(role==='my'&&id===oppColor){alert('自チームと相手チームに同じ色は選べません');return;}
+  if(role==='opp'&&id===myColor){alert('自チームと相手チームに同じ色は選べません');return;}
+  if(role==='my')myColor=id; else oppColor=id;
+  save();buildColorBtns();buildVsBanner();buildPlayersBar();buildCounter();
+}
+function buildVsBanner(){
+  const my=cById(myColor),opp=cById(oppColor);
+  document.getElementById('vs-banner').innerHTML=`
+    <span class="vs-team-chip" style="background:${my.bg};color:${my.fg};border-color:${my.bg}">${my.label}チーム（自）</span>
+    <span class="vs-label">VS</span>
+    <span class="vs-team-chip" style="background:${opp.bg};color:${opp.fg};border-color:${opp.bg}">${opp.label}チーム（相手）</span>`;
+}
+function buildPlayersBar(){
+  const t=teamInfo[cIdx(myColor)];
+  const my=cById(myColor);
+  const ps=t.players.filter(p=>p.trim());
+  document.getElementById('players-bar').innerHTML=ps.length
+    ?ps.map(p=>`<span style="background:${my.bgO};color:${my.fgO};border:0.5px solid ${my.bdr};padding:3px 9px;border-radius:12px;font-size:12px">${p}</span>`).join('')
+    :'<span style="color:var(--text3);font-size:12px">チーム設定で選手名を入力できます</span>';
+}
+function tap(k,d){
+  const mi=cIdx(myColor);
+  stats[curM][mi][k]=Math.max(0,stats[curM][mi][k]+d);
+  save();updateNums();
+}
+function updateNums(){
+  const s=stats[curM][cIdx(myColor)];
+  ['attacks','shots','goals'].forEach(k=>{const e=document.getElementById('cn-'+k);if(e)e.textContent=s[k];});
+  const ar=document.getElementById('rv-ar'),gr=document.getElementById('rv-gr');
+  if(ar)ar.textContent=s.attacks>0?(s.shots/s.attacks*100).toFixed(1)+'%':'—';
+  if(gr)gr.textContent=s.shots>0?(s.goals/s.shots*100).toFixed(1)+'%':'—';
+}
+function buildCounter(){
+  const s=stats[curM][cIdx(myColor)];
+  const my=cById(myColor);
+  document.getElementById('counter-area').innerHTML=
+    [['attacks','ti-run','攻撃回数','攻撃　＋１'],['shots','ti-arrow-right','シュート回数','シュート　＋１'],['goals','ti-trophy','得点','得点　　＋１']].map(([k,ic,nm,lbl])=>`
+    <div class="counter-block">
+      <div class="counter-top">
+        <i class="ti ${ic} counter-icon"></i>
+        <span class="counter-name">${nm}</span>
+        <span class="counter-num" id="cn-${k}">${s[k]}</span>
+      </div>
+      <div class="counter-btns">
+        <button class="btn-minus" onclick="tap('${k}',-1)">－</button>
+        <button class="btn-plus" style="background:${my.bg};color:${my.fg}" onclick="tap('${k}',1)">${lbl}</button>
+      </div>
+    </div>`).join('')+`
+    <div class="rates-row">
+      <div class="rate-card"><div class="rate-lbl">攻撃成功率</div><div class="rate-val" id="rv-ar">${s.attacks>0?(s.shots/s.attacks*100).toFixed(1)+'%':'—'}</div></div>
+      <div class="rate-card"><div class="rate-lbl">得点率</div><div class="rate-val" id="rv-gr">${s.shots>0?(s.goals/s.shots*100).toFixed(1)+'%':'—'}</div></div>
+    </div>`;
+}
+
+// ========== 設定画面 ==========
+function buildSetup(){
+  document.getElementById('setup-area').innerHTML=
+    `<div style="font-size:12px;color:var(--text2);padding:0 4px 10px">各チームの選手名を入力してください</div>`+
+    teamInfo.map((t,ti)=>{
+      const c=cById(t.colorId);
+      return `<div class="setup-card" style="border-top:3px solid ${c.bg}">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div style="width:32px;height:32px;border-radius:50%;background:${c.bg};color:${c.fg};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">${c.label}</div>
+          <input class="big-input" style="font-size:15px;font-weight:600;border-color:transparent;background:transparent;border-bottom:1.5px solid ${c.bg};border-radius:0;padding-left:0" value="${t.name}" placeholder="チーム名" oninput="teamInfo[${ti}].name=this.value;save()">
+        </div>
+        <div class="players-grid">${Array.from({length:NP},(_,pi)=>`
+          <div class="player-item">
+            <span class="p-num">${pi+1}</span>
+            <input class="big-input" value="${t.players[pi]||''}" placeholder="選手名" oninput="teamInfo[${ti}].players[${pi}]=this.value;save()">
+          </div>`).join('')}</div>
+        <button class="reset-btn" onclick="resetTeam(${ti})"><i class="ti ti-refresh"></i>全試合記録をリセット</button>
+      </div>`;
+    }).join('');
+}
+function resetTeam(ti){
+  if(!confirm(`${teamInfo[ti].name}の全試合記録をリセットしますか？`))return;
+  for(let m=0;m<NM;m++)stats[m][ti]={attacks:0,shots:0,goals:0};
+  save();
+}
+
+// ========== 集計画面 ==========
+function buildReportSel(){
+  document.getElementById('report-match-sel').innerHTML=
+    `<button class="ms-btn${selMatches.length===NM?' active':''}" onclick="selAllMatches()">全試合合計</button>`+
+    Array.from({length:NM},(_,i)=>`<button class="ms-btn${selMatches.includes(i)&&selMatches.length<NM?' active':''}" onclick="toggleMatch(${i})">${i+1}試合目</button>`).join('');
+}
+function selAllMatches(){selMatches=Array.from({length:NM},(_,i)=>i);buildReportSel();buildReport();}
+function toggleMatch(i){
+  if(selMatches.length===NM)selMatches=[];
+  const idx=selMatches.indexOf(i);
+  if(idx>=0)selMatches.splice(idx,1); else selMatches.push(i);
+  if(!selMatches.length)selMatches=[i];
+  selMatches.sort();buildReportSel();buildReport();
+}
+function calcR(a,s,g){return{a,s,g,ar:a>0?(s/a*100):null,gr:s>0?(g/s*100):null};}
+function rCls(v){return v===null?'':v>=60?'good':v>=35?'mid':'low';}
+const rkC=['rk1','rk2','rk3','rkn','rkn','rkn'];
+function getAgg(){
+  return teamInfo.map((t,ti)=>{
+    let a=0,s=0,g=0;
+    selMatches.forEach(mi=>{const st=stats[mi][ti];a+=st.attacks;s+=st.shots;g+=st.goals;});
+    return{name:t.name,colorId:t.colorId,players:t.players,...calcR(a,s,g)};
+  }).sort((a,b)=>b.g-a.g);
+}
+function buildReport(){
+  const agg=getAgg();
+  const tA=agg.reduce((s,t)=>s+t.a,0),tS=agg.reduce((s,t)=>s+t.s,0),tG=agg.reduce((s,t)=>s+t.g,0);
+  const label=selMatches.length===NM?'全試合合計':`${selMatches.map(i=>i+1+'試合目').join('・')} 合計`;
+  document.getElementById('sum-grid').innerHTML=`
+    <div class="sum-card" style="grid-column:1/-1"><div class="sum-lbl" style="font-weight:600">${label}</div></div>
+    <div class="sum-card"><div class="sum-lbl">総攻撃回数</div><div class="sum-val">${tA}</div></div>
+    <div class="sum-card"><div class="sum-lbl">総シュート</div><div class="sum-val">${tS}</div></div>
+    <div class="sum-card"><div class="sum-lbl">総得点</div><div class="sum-val">${tG}</div></div>
+    <div class="sum-card"><div class="sum-lbl">全体攻撃成功率</div><div class="sum-val">${tA>0?(tS/tA*100).toFixed(1)+'%':'—'}</div></div>
+    <div class="sum-card"><div class="sum-lbl">全体得点率</div><div class="sum-val">${tS>0?(tG/tS*100).toFixed(1)+'%':'—'}</div></div>`;
+  document.getElementById('rtable').innerHTML=`
+    <thead><tr>
+      <th style="width:28px">順位</th><th style="text-align:left">チーム名</th>
+      <th>攻撃</th><th>シュート</th><th>得点</th><th>攻撃成功率</th><th>得点率</th>
+    </tr></thead>
+    <tbody>${agg.map((t,ri)=>{
+      const c=cById(t.colorId);
+      return `<tr>
+        <td><span class="${rkC[ri]||'rkn'}">${ri+1}</span></td>
+        <td style="text-align:left"><span style="display:inline-flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:50%;background:${c.bg};flex-shrink:0;display:inline-block"></span><strong>${t.name}</strong></span></td>
+        <td>${t.a}</td><td>${t.s}</td>
+        <td style="font-weight:600">${t.g}</td>
+        <td class="${rCls(t.ar)}">${t.ar!==null?t.ar.toFixed(1)+'%':'—'}</td>
+        <td class="${rCls(t.gr)}">${t.gr!==null?t.gr.toFixed(1)+'%':'—'}</td>
+      </tr>`;
+    }).join('')}</tbody>`;
+}
+
+// ========== メール ==========
+function makeBody(){
+  const now=new Date();
+  const ds=`${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日`;
+  const label=selMatches.length===NM?'全試合合計':`${selMatches.map(i=>i+1+'試合目').join('・')} 合計`;
+  const myC=cById(myColor),oppC=cById(oppColor);
+  const mi=cIdx(myColor),oi=cIdx(oppColor);
+  const agg=getAgg();
+  const myData=agg.find(t=>t.colorId===myColor);
+  const oppData=agg.find(t=>t.colorId===oppColor);
+  const lines=[`${ds}　スポーツ統計レポート`,''
+    ,'先生、お世話になっております。','本日の試合結果をご報告いたします。',''
+    ,'━━━ 対戦情報 ━━━━━━━━━━━━━━━━━━'
+    ,`自チーム　: ${myC.label}チーム（${teamInfo[mi].name}）`
+    ,`相手チーム: ${oppC.label}チーム（${teamInfo[oi].name}）`
+    ,`対象試合　: ${label}`];
+  if(myData&&oppData){
+    lines.push('','━━━ 自チーム 結果 ━━━━━━━━━━━━━━━━');
+    const myPs=teamInfo[mi].players.filter(p=>p.trim());
+    if(myPs.length)lines.push(`　選手: ${myPs.join('、')}`);
+    lines.push(`　攻撃: ${myData.a}回 / シュート: ${myData.s}回 / 得点: ${myData.g}点`
+      ,`　攻撃成功率: ${myData.ar!==null?myData.ar.toFixed(1)+'%':'—'} / 得点率: ${myData.gr!==null?myData.gr.toFixed(1)+'%':'—'}`);
+    lines.push('','━━━ 相手チーム 結果 ━━━━━━━━━━━━━━━'
+      ,`　攻撃: ${oppData.a}回 / シュート: ${oppData.s}回 / 得点: ${oppData.g}点`
+      ,`　攻撃成功率: ${oppData.ar!==null?oppData.ar.toFixed(1)+'%':'—'} / 得点率: ${oppData.gr!==null?oppData.gr.toFixed(1)+'%':'—'}`);
+  }
+  lines.push('','━━━━━━━━━━━━━━━━━━━━━━━━━━','以上、よろしくお願いいたします。');
+  return lines.join('\n');
+}
+function refreshBody(){document.getElementById('mail-body').value=makeBody();}
+const TEACHER_MAIL='r38241006@gmail.com';
+function openMail(){
+  const sub=encodeURIComponent(document.getElementById('mail-subject').value.trim()||'スポーツ統計レポート');
+  const body=encodeURIComponent(document.getElementById('mail-body').value);
+  window.location.href=`mailto:${TEACHER_MAIL}?subject=${sub}&body=${body}`;
+}
+function copyBody(){
+  const body=document.getElementById('mail-body').value;
+  if(navigator.clipboard){navigator.clipboard.writeText(body).then(()=>alert('コピーしました！'));}
+  else{const t=document.createElement('textarea');t.value=body;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);alert('コピーしました！');}
+}
+
+// 初期化
+buildMatchTabs();buildColorBtns();buildVsBanner();buildPlayersBar();buildCounter();
+</script>
+</body>
+</html>
